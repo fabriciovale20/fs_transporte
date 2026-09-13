@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Veículos | FS Transporte{% endblock %}
+{% block page_title %}Veículos{% endblock %}
+{% block page_subtitle %}Gerencie a frota cadastrada pela plataforma do site.{% endblock %}
+
+{% block content %}
+<div class="panel">
+    <div class="topbar" style="margin-bottom: 20px;">
+        <div class="title">
+            <h2 class="section-title">Lista de veículos</h2>
+            <p class="section-subtitle">Pesquise por placa, marca ou modelo para localizar rapidamente um veículo.</p>
+        </div>
+        <div class="actions">
+            <a href="{% url 'vehicle_create' %}">Novo veículo</a>
+        </div>
+    </div>
+
+    <form method="get" style="margin-bottom: 20px;">
+        <div class="form-grid">
+            <div class="field field-full">
+                <label for="id_q">Buscar</label>
+                <input id="id_q" type="text" name="q" value="{{ search }}" placeholder="Ex.: ABC1D23, Volvo, FH">
+                <span class="helptext">Use essa busca para localizar rapidamente um veículo da frota.</span>
+            </div>
+        </div>
+    </form>
+
+    {% if vehicles %}
+    <div class="table-wrap">
+        <table class="responsive-table">
+            <thead>
+                <tr>
+                    <th>Registro</th>
+                    <th>Placa</th>
+                    <th>Tipo</th>
+                    <th>Marca</th>
+                    <th>Modelo</th>
+                    <th>Quilometragem atual</th>
+                    <th>Situação</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for vehicle in vehicles %}
+                <tr>
+                    <td data-label="Registro">{{ vehicle.registration_date|date:"d/m/Y" }}</td>
+                    <td data-label="Placa"><strong>{{ vehicle.plate }}</strong></td>
+                    <td data-label="Tipo">{{ vehicle.get_vehicle_type_display }}</td>
+                    <td data-label="Marca">{{ vehicle.brand }}</td>
+                    <td data-label="Modelo">{{ vehicle.model }}</td>
+                    <td data-label="Quilometragem atual">{{ vehicle.current_mileage }}</td>
+                    <td data-label="Situação">{{ vehicle.get_status_display }}</td>
+                    <td data-label="Ações">
+                        <div class="inline-actions">
+                            <a class="button secondary" href="{% url 'vehicle_detail' vehicle.pk %}">Ver</a>
+                            <a class="button secondary" href="{% url 'vehicle_update' vehicle.pk %}">Editar</a>
+                            <a class="button danger" href="{% url 'vehicle_delete' vehicle.pk %}">Excluir</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="stats-note">{{ vehicles|length }} veículo{{ vehicles|length|pluralize }} encontrado{{ vehicles|length|pluralize }} nesta consulta.</p>
+    {% else %}
+    <div class="empty-state">
+        Nenhum veículo cadastrado ainda.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

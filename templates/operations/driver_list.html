@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Motoristas | FS Transporte{% endblock %}
+{% block page_title %}Motoristas{% endblock %}
+{% block page_subtitle %}Gerencie os motoristas cadastrados pela plataforma do site.{% endblock %}
+
+{% block content %}
+<div class="panel">
+    <div class="topbar" style="margin-bottom: 20px;">
+        <div class="title">
+            <h2 class="section-title">Lista de motoristas</h2>
+            <p class="section-subtitle">Pesquise por código, nome ou CPF e mantenha o cadastro sempre atualizado.</p>
+        </div>
+        <div class="actions">
+            <a href="{% url 'driver_create' %}">Novo motorista</a>
+        </div>
+    </div>
+
+    <form method="get" style="margin-bottom: 20px;">
+        <div class="form-grid">
+            <div class="field field-full">
+                <label for="id_q">Buscar</label>
+                <input id="id_q" type="text" name="q" value="{{ search }}" placeholder="Ex.: 101, João, 12345678901">
+                <span class="helptext">A busca ajuda a localizar rapidamente o motorista certo mesmo com a base crescendo.</span>
+            </div>
+        </div>
+    </form>
+
+    {% if drivers %}
+    <div class="table-wrap">
+        <table class="responsive-table">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Nome</th>
+                    <th>CPF</th>
+                    <th>Contato</th>
+                    <th>Veículo em uso</th>
+                    <th>Salário</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for driver in drivers %}
+                <tr>
+                    <td data-label="Código">{{ driver.driver_code|default:"-" }}</td>
+                    <td data-label="Nome"><strong>{{ driver.full_name }}</strong></td>
+                    <td data-label="CPF">{{ driver.formatted_cpf }}</td>
+                    <td data-label="Contato">{{ driver.formatted_phone_number }}</td>
+                    <td data-label="Veículo em uso">{% if driver.current_vehicle %}{{ driver.current_vehicle }}{% else %}-{% endif %}</td>
+                    <td data-label="Salário">R$ {{ driver.salary }}</td>
+                    <td data-label="Status">{{ driver.get_status_display }}</td>
+                    <td data-label="Ações">
+                        <div class="inline-actions">
+                            <a class="button secondary" href="{% url 'driver_detail' driver.pk %}">Ver</a>
+                            <a class="button secondary" href="{% url 'driver_update' driver.pk %}">Editar</a>
+                            <a class="button danger" href="{% url 'driver_delete' driver.pk %}">Excluir</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="stats-note">{{ drivers|length }} motorista{{ drivers|length|pluralize }} encontrado{{ drivers|length|pluralize }} nesta consulta.</p>
+    {% else %}
+    <div class="empty-state">
+        Nenhum motorista cadastrado ainda.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

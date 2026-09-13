@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Painel | FS Transporte{% endblock %}
+{% block page_title %}Painel operacional{% endblock %}
+{% block page_subtitle %}Bem-vindo, {{ request.user.get_full_name|default:request.user.username }}.{% endblock %}
+
+{% block extra_head %}
+<style>
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 18px;
+        min-width: 0;
+    }
+    .links-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 18px;
+        margin-top: 22px;
+        min-width: 0;
+    }
+    .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        padding: 22px;
+        box-shadow: var(--shadow);
+        min-width: 0;
+    }
+    .link-card {
+        display: block;
+        text-decoration: none;
+        color: inherit;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .link-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 20px 38px rgba(15, 23, 42, 0.1);
+    }
+    .card strong {
+        display: block;
+        color: var(--muted);
+        font-size: 0.84rem;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+    .card span {
+        font-size: 2.4rem;
+        font-weight: bold;
+        color: var(--brand-dark);
+    }
+    .link-card h3 {
+        margin: 0 0 12px;
+        color: var(--brand-dark);
+        font-size: 1.2rem;
+    }
+    .link-card p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.5;
+    }
+    .notes {
+        margin-top: 24px;
+        padding: 22px;
+        background: linear-gradient(180deg, #f4fbf8 0%, #edf8f5 100%);
+        border-radius: 22px;
+        border: 1px solid #cfe3dc;
+    }
+    .notes strong {
+        display: block;
+        margin-bottom: 8px;
+    }
+    @media (max-width: 1100px) {
+        .grid,
+        .links-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+    @media (max-width: 640px) {
+        .card {
+            padding: 18px;
+        }
+        .card span {
+            font-size: 2rem;
+        }
+        .link-card h3,
+        .link-card p,
+        .card strong,
+        .card span {
+            word-break: break-word;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="grid">
+    <div class="card"><strong>Motoristas cadastrados</strong><span>{{ drivers_count }}</span></div>
+    <div class="card"><strong>Veículos cadastrados</strong><span>{{ vehicles_count }}</span></div>
+    <div class="card"><strong>Faturamentos lançados</strong><span>{{ billings_count }}</span></div>
+    <div class="card"><strong>Ordens em aberto</strong><span>{{ open_service_orders }}</span></div>
+    <div class="card"><strong>Despesas pendentes</strong><span>{{ pending_expenses }}</span></div>
+    <div class="card"><strong>Abastecimentos lançados</strong><span>{{ fuelings_count }}</span></div>
+</div>
+
+{% if request.user.role == 'administrator' or request.user.role == 'supervisor' %}
+<div class="links-grid">
+    <a class="card link-card" href="{% url 'driver_list' %}">
+        <h3>Motoristas</h3>
+        <p>Visualize, pesquise e edite os motoristas já cadastrados na plataforma.</p>
+    </a>
+    <a class="card link-card" href="{% url 'driver_create' %}">
+        <h3>Cadastrar Motorista</h3>
+        <p>Abra diretamente o formulário operacional de cadastro do motorista.</p>
+    </a>
+    <a class="card link-card" href="{% url 'vehicle_list' %}">
+        <h3>Veículos</h3>
+        <p>Consulte a frota e acompanhe a situação dos veículos cadastrados.</p>
+    </a>
+    <a class="card link-card" href="{% url 'vehicle_create' %}">
+        <h3>Cadastrar Veículo</h3>
+        <p>Registre um novo veículo com documento, foto e dados de aquisição.</p>
+    </a>
+</div>
+{% endif %}
+
+<div class="notes">
+    <strong>Base inicial pronta para evolução</strong>
+    <p>A plataforma agora passa a concentrar os módulos operacionais no próprio site, sem depender do Django Admin para o uso do dia a dia.</p>
+</div>
+{% endblock %}

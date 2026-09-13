@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}{{ vehicle.plate }} | FS Transporte{% endblock %}
+{% block page_title %}Detalhes do Veículo{% endblock %}
+{% block page_subtitle %}Consulta completa dos dados cadastrais do veículo.{% endblock %}
+
+{% block content %}
+<div class="panel">
+    <div class="topbar" style="margin-bottom: 20px;">
+        <div class="title">
+            <h2 class="section-title">{{ vehicle.plate }} - {{ vehicle.model }}</h2>
+            <p class="section-subtitle">Registro em {{ vehicle.registration_date|date:"d/m/Y" }}</p>
+        </div>
+        <div class="actions">
+            <a href="{% url 'vehicle_update' vehicle.pk %}">Editar</a>
+        </div>
+    </div>
+
+    {% if vehicle.vehicle_photo %}
+    <p><img class="photo" src="{{ vehicle.vehicle_photo.url }}" alt="Foto do veículo"></p>
+    {% endif %}
+
+    <div class="table-wrap">
+        <table>
+            <tbody>
+                <tr><th>Placa</th><td>{{ vehicle.plate }}</td></tr>
+                <tr><th>Tipo</th><td>{{ vehicle.get_vehicle_type_display }}</td></tr>
+                <tr><th>Marca</th><td>{{ vehicle.brand }}</td></tr>
+                <tr><th>Modelo</th><td>{{ vehicle.model }}</td></tr>
+                <tr><th>Ano de fabricação</th><td>{{ vehicle.manufacture_year }}</td></tr>
+                <tr><th>Data da aquisição</th><td>{% if vehicle.acquisition_date %}{{ vehicle.acquisition_date|date:"d/m/Y" }}{% else %}-{% endif %}</td></tr>
+                <tr><th>KM na aquisição</th><td>{{ vehicle.acquisition_mileage }}</td></tr>
+                <tr><th>KM atual</th><td>{{ vehicle.current_mileage }}</td></tr>
+                <tr><th>Situação</th><td>{{ vehicle.get_status_display }}</td></tr>
+                <tr><th>Motorista vinculado</th><td>{{ vehicle.assigned_driver|default:"-" }}</td></tr>
+                <tr>
+                    <th>Documento do veículo</th>
+                    <td>
+                        {% if vehicle.document_file %}
+                        <a class="button secondary" href="{{ vehicle.document_file.url }}" target="_blank" rel="noopener">Abrir documento</a>
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Excluir Veículo | FS Transporte{% endblock %}
+{% block page_title %}Excluir Veículo{% endblock %}
+{% block page_subtitle %}Confirme a exclusão do cadastro.{% endblock %}
+
+{% block content %}
+<div class="panel">
+    <h2 class="section-title">Confirmar exclusão</h2>
+    <p class="section-subtitle">Deseja realmente excluir o veículo <strong>{{ vehicle.plate }} - {{ vehicle.model }}</strong>? Essa ação remove o cadastro da plataforma.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="inline-actions" style="margin-top: 20px;">
+            <button class="button danger" type="submit">Confirmar exclusão</button>
+            <a class="button secondary" href="{% url 'vehicle_list' %}">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

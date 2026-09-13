@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} | FS Transporte{% endblock %}
+{% block page_title %}{{ page_title }}{% endblock %}
+{% block page_subtitle %}Preencha os dados operacionais do motorista na plataforma.{% endblock %}
+
+{% block extra_head %}
+<style>
+    .section-stack {
+        display: grid;
+        gap: 18px;
+    }
+    .driver-grid {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 16px;
+    }
+    .span-12 { grid-column: span 12; }
+    .span-6 { grid-column: span 6; }
+    .span-5 { grid-column: span 5; }
+    .span-4 { grid-column: span 4; }
+    .span-3 { grid-column: span 3; }
+    @media (max-width: 980px) {
+        .driver-grid {
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+        }
+        .span-5,
+        .span-4,
+        .span-3,
+        .span-6 {
+            grid-column: span 6;
+        }
+    }
+    @media (max-width: 640px) {
+        .driver-grid {
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+        .span-12,
+        .span-6,
+        .span-5,
+        .span-4,
+        .span-3 {
+            grid-column: auto;
+        }
+    }
+</style>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        function digitsOnly(value) {
+            return value.replace(/\D/g, "");
+        }
+
+        function formatCpf(value) {
+            const digits = digitsOnly(value).slice(0, 11);
+            if (digits.length <= 3) return digits;
+            if (digits.length <= 6) return digits.replace(/(\d{3})(\d+)/, "$1.$2");
+            if (digits.length <= 9) return digits.replace(/(\d{3})(\d{3})(\d+)/, "$1.$2.$3");
+            return digits.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, "$1.$2.$3-$4");
+        }
+
+        function formatPhone(value) {
+            const digits = digitsOnly(value).slice(0, 11);
+            if (digits.length <= 2) return digits ? `(${digits}` : "";
+            if (digits.length <= 3) return digits.replace(/(\d{2})(\d+)/, "($1) $2");
+            if (digits.length <= 7) return digits.replace(/(\d{2})(\d)(\d+)/, "($1) $2 $3");
+            return digits.replace(/(\d{2})(\d)(\d{4})(\d{0,4})/, "($1) $2 $3-$4").replace(/-$/, "");
+        }
+
+        document.querySelectorAll("[data-mask='cpf']").forEach(function (input) {
+            input.addEventListener("input", function () {
+                input.value = formatCpf(input.value);
+            });
+            input.value = formatCpf(input.value);
+        });
+
+        document.querySelectorAll("[data-mask='phone']").forEach(function (input) {
+            input.addEventListener("input", function () {
+                input.value = formatPhone(input.value);
+            });
+            input.value = formatPhone(input.value);
+        });
+    });
+</script>
+{% endblock %}
+
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="panel">
+    {% csrf_token %}
+    <div style="margin-bottom: 22px;">
+        <h2 class="section-title">{{ page_title }}</h2>
+        <p class="section-subtitle">Preencha os dados com atenção para manter o cadastro limpo, padronizado e pronto para os próximos módulos.</p>
+    </div>
+
+    <div class="section-stack">
+        <section>
+            <div style="margin-bottom: 12px;">
+                <h3 class="section-title" style="font-size: 1.05rem;">Dados Pessoais</h3>
+                <p class="section-subtitle">Informações principais do motorista.</p>
+            </div>
+            <div class="driver-grid">
+                <div class="field span-6">
+                    <label for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }}</label>
+                    {{ form.full_name }}
+                    {% if form.full_name.help_text %}
+                    <span class="helptext">{{ form.full_name.help_text }}</span>
+                    {% endif %}
+                    {{ form.full_name.errors }}
+                </div>
+                <div class="field span-3">
+                    <label for="{{ form.cpf.id_for_label }}">{{ form.cpf.label }}</label>
+                    {{ form.cpf }}
+                    {% if form.cpf.help_text %}
+                    <span class="helptext">{{ form.cpf.help_text }}</span>
+                    {% endif %}
+                    {{ form.cpf.errors }}
+                </div>
+                <div class="field span-3">
+                    <label for="{{ form.birth_date.id_for_label }}">{{ form.birth_date.label }}</label>
+                    {{ form.birth_date }}
+                    {% if form.birth_date.help_text %}
+                    <span class="helptext">{{ form.birth_date.help_text }}</span>
+                    {% endif %}
+                    {{ form.birth_date.errors }}
+                </div>
+
+                <div class="field span-4">
+                    <label for="{{ form.phone_number.id_for_label }}">{{ form.phone_number.label }}</label>
+                    {{ form.phone_number }}
+                    {% if form.phone_number.help_text %}
+                    <span class="helptext">{{ form.phone_number.help_text }}</span>
+                    {% endif %}
+                    {{ form.phone_number.errors }}
+                </div>
+                <div class="field span-4">
+                    <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+                    {{ form.email }}
+                    {% if form.email.help_text %}
+                    <span class="helptext">{{ form.email.help_text }}</span>
+                    {% endif %}
+                    {{ form.email.errors }}
+                </div>
+                <div class="field span-4">
+                    <label for="{{ form.cnh_expiration.id_for_label }}">{{ form.cnh_expiration.label }}</label>
+                    {{ form.cnh_expiration }}
+                    {% if form.cnh_expiration.help_text %}
+                    <span class="helptext">{{ form.cnh_expiration.help_text }}</span>
+                    {% endif %}
+                    {{ form.cnh_expiration.errors }}
+                </div>
+
+                <div class="field span-12">
+                    <label for="{{ form.profile_photo.id_for_label }}">{{ form.profile_photo.label }}</label>
+                    {{ form.profile_photo }}
+                    {% if form.profile_photo.help_text %}
+                    <span class="helptext">{{ form.profile_photo.help_text }}</span>
+                    {% endif %}
+                    {{ form.profile_photo.errors }}
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div style="margin-bottom: 12px;">
+                <h3 class="section-title" style="font-size: 1.05rem;">Contato de Emergência</h3>
+                <p class="section-subtitle">Pessoa de apoio em caso de necessidade.</p>
+            </div>
+            <div class="driver-grid">
+                <div class="field span-4">
+                    <label for="{{ form.emergency_contact_name.id_for_label }}">{{ form.emergency_contact_name.label }}</label>
+                    {{ form.emergency_contact_name }}
+                    {% if form.emergency_contact_name.help_text %}
+                    <span class="helptext">{{ form.emergency_contact_name.help_text }}</span>
+                    {% endif %}
+                    {{ form.emergency_contact_name.errors }}
+                </div>
+                <div class="field span-4">
+                    <label for="{{ form.emergency_phone_number.id_for_label }}">{{ form.emergency_phone_number.label }}</label>
+                    {{ form.emergency_phone_number }}
+                    {% if form.emergency_phone_number.help_text %}
+                    <span class="helptext">{{ form.emergency_phone_number.help_text }}</span>
+                    {% endif %}
+                    {{ form.emergency_phone_number.errors }}
+                </div>
+                <div class="field span-4">
+                    <label for="{{ form.kinship_degree.id_for_label }}">{{ form.kinship_degree.label }}</label>
+                    {{ form.kinship_degree }}
+                    {% if form.kinship_degree.help_text %}
+                    <span class="helptext">{{ form.kinship_degree.help_text }}</span>
+                    {% endif %}
+                    {{ form.kinship_degree.errors }}
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div style="margin-bottom: 12px;">
+                <h3 class="section-title" style="font-size: 1.05rem;">Informações Adicionais</h3>
+                <p class="section-subtitle">Dados operacionais e administrativos do motorista.</p>
+            </div>
+            <div class="driver-grid">
+                <div class="field span-3">
+                    <label for="{{ form.hire_date.id_for_label }}">{{ form.hire_date.label }}</label>
+                    {{ form.hire_date }}
+                    {% if form.hire_date.help_text %}
+                    <span class="helptext">{{ form.hire_date.help_text }}</span>
+                    {% endif %}
+                    {{ form.hire_date.errors }}
+                </div>
+                <div class="field span-3">
+                    <label for="{{ form.driver_code.id_for_label }}">{{ form.driver_code.label }}</label>
+                    {{ form.driver_code }}
+                    {% if form.driver_code.help_text %}
+                    <span class="helptext">{{ form.driver_code.help_text }}</span>
+                    {% endif %}
+                    {{ form.driver_code.errors }}
+                </div>
+                <div class="field span-3">
+                    <label for="{{ form.current_vehicle.id_for_label }}">{{ form.current_vehicle.label }}</label>
+                    {{ form.current_vehicle }}
+                    {% if form.current_vehicle.help_text %}
+                    <span class="helptext">{{ form.current_vehicle.help_text }}</span>
+                    {% endif %}
+                    {{ form.current_vehicle.errors }}
+                </div>
+                <div class="field span-3">
+                    <label for="{{ form.salary.id_for_label }}">{{ form.salary.label }}</label>
+                    {{ form.salary }}
+                    {% if form.salary.help_text %}
+                    <span class="helptext">{{ form.salary.help_text }}</span>
+                    {% endif %}
+                    {{ form.salary.errors }}
+                </div>
+                <div class="field span-12">
+                    <label for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+                    {{ form.notes }}
+                    {% if form.notes.help_text %}
+                    <span class="helptext">{{ form.notes.help_text }}</span>
+                    {% endif %}
+                    {{ form.notes.errors }}
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="inline-actions" style="margin-top: 22px;">
+        <button type="submit">{{ page_title }}</button>
+        <a class="button secondary" href="{% url 'driver_list' %}">Cancelar</a>
+    </div>
+</form>
+{% endblock %}

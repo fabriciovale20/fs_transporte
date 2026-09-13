@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}{{ driver.full_name }} | FS Transporte{% endblock %}
+{% block page_title %}Detalhes do Motorista{% endblock %}
+{% block page_subtitle %}Consulta completa dos dados cadastrais do motorista.{% endblock %}
+
+{% block content %}
+<div class="panel">
+    <div class="topbar" style="margin-bottom: 20px;">
+        <div class="title">
+            <h2 class="section-title">{{ driver.full_name }}</h2>
+            <p class="section-subtitle">Código {{ driver.driver_code|default:"-" }}</p>
+        </div>
+        <div class="actions">
+            <a href="{% url 'driver_update' driver.pk %}">Editar</a>
+        </div>
+    </div>
+
+    {% if driver.profile_photo %}
+    <p><img class="photo" src="{{ driver.profile_photo.url }}" alt="Foto do motorista"></p>
+    {% endif %}
+
+    <div class="table-wrap">
+        <table>
+            <tbody>
+                <tr><th>CPF</th><td>{{ driver.formatted_cpf }}</td></tr>
+                <tr><th>Data de nascimento</th><td>{{ driver.birth_date|date:"d/m/Y" }}</td></tr>
+                <tr><th>Contato</th><td>{{ driver.formatted_phone_number }}</td></tr>
+                <tr><th>CNH</th><td>{{ driver.cnh|default:"-" }}</td></tr>
+                <tr><th>Validade CNH</th><td>{{ driver.cnh_expiration|date:"d/m/Y" }}</td></tr>
+                <tr><th>Data de admissão</th><td>{{ driver.hire_date|date:"d/m/Y" }}</td></tr>
+                <tr><th>Contato de emergência</th><td>{{ driver.emergency_contact_name|default:"-" }}</td></tr>
+                <tr><th>Telefone de emergência</th><td>{{ driver.formatted_emergency_phone_number|default:"-" }}</td></tr>
+                <tr><th>Parentesco</th><td>{{ driver.kinship_degree|default:"-" }}</td></tr>
+                <tr><th>Veículo em uso</th><td>{{ driver.current_vehicle|default:"-" }}</td></tr>
+                <tr><th>Salário</th><td>R$ {{ driver.salary }}</td></tr>
+                <tr><th>E-mail</th><td>{{ driver.email|default:"-" }}</td></tr>
+                <tr><th>Status</th><td>{{ driver.get_status_display }}</td></tr>
+                <tr><th>Observações</th><td>{{ driver.notes|default:"-"|linebreaksbr }}</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
