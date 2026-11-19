@@ -3,8 +3,9 @@ import re
 from django import forms
 from django.contrib.admin.widgets import AdminDateWidget
 from django.core.exceptions import ValidationError
+from django.forms import inlineformset_factory
 
-from .models import Driver, Vehicle
+from .models import Driver, DriverTraining, StockMovement, StockProduct, Vehicle
 
 
 def normalize_digits(value):
@@ -127,6 +128,7 @@ class DriverForm(forms.ModelForm):
             raise ValidationError("Informe um nome com pelo menos 10 caracteres.")
         return value
 
+
     def clean_cpf(self):
         value = normalize_digits(self.cleaned_data.get("cpf"))
         if len(value) != 11:
@@ -150,6 +152,33 @@ class DriverForm(forms.ModelForm):
         if value and len(value) != 11:
             raise ValidationError("Informe um contato de emergência com 11 dígitos.")
         return value
+
+
+class DriverTrainingForm(forms.ModelForm):
+    class Meta:
+        model = DriverTraining
+        fields = ["name", "institution", "issue_date", "expiration_date"]
+        widgets = {
+            "issue_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "expiration_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in ("issue_date", "expiration_date"):
+            self.fields[field].input_formats = ["%Y-%m-%d", "%d/%m/%Y"]
+
+    def clean(self):
+        data = super().clean()
+        issue, expiration = data.get("issue_date"), data.get("expiration_date")
+        if issue and expiration and expiration < issue:
+            self.add_error("expiration_date", "A validade deve ser igual ou posterior à emissão.")
+        return data
+
+
+DriverTrainingFormSet = inlineformset_factory(
+    Driver, DriverTraining, form=DriverTrainingForm, extra=1, can_delete=True
+)
 
 
 class VehicleForm(forms.ModelForm):
@@ -187,3 +216,64 @@ class VehicleForm(forms.ModelForm):
     def clean_plate(self):
         value = (self.cleaned_data.get("plate") or "").strip().upper().replace("-", "")
         return value
+
+
+class StockProductForm(forms.ModelForm):
+    class Meta:
+        model = StockProduct
+        fields = ["code", "name", "unit", "minimum_quantity", "unit_cost", "sale_price", "supplier_name", "status"]
+        widgets = {
+            "minimum_quantity": forms.NumberInput(attrs={"min": "0", "step": "0.001"}),
+            "unit_cost": forms.NumberInput(attrs={"min": "0", "step": "0.01"}),
+            "sale_price": forms.NumberInput(attrs={"min": "0", "step": "0.01"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.required = True
+
+
+class StockMovementForm(forms.ModelForm):
+    product = forms.CharField(label="Produto (código ou nome)", widget=forms.TextInput(attrs={"list": "stock-product-options", "placeholder": "Digite o código ou nome do produto", "autocomplete": "off"}))
+
+    class Meta:
+        model = StockMovement
+        exclude = ["responsible", "total_value", "created_at"]
+        widgets = {
+            "movement_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "quantity": forms.NumberInput(attrs={"step": "0.001", "min": "0.001"}),
+            "unit_value": forms.NumberInput(attrs={"step": "0.01", "min": "0"}),
+            "notes": forms.Textarea(attrs={"rows": 3}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["movement_date"].input_formats = ["%Y-%m-%d", "%d/%m/%Y"]
+        self.active_products = StockProduct.objects.filter(status=StockProduct.Status.ACTIVE).order_by("name")
+        self.fields["vehicle"].required = False
+        self.fields["destination"].required = True
+        self.fields["notes"].required = False
+        self.fields["vehicle"].queryset = Vehicle.objects.filter(status=Vehicle.Status.ACTIVE)
+
+    def clean_product(self):
+        value = (self.cleaned_data["product"] or "").strip()
+        products = self.active_products
+        product = products.filter(code__iexact=value).first() or products.filter(name__iexact=value).first()
+        if not product and " — " in value:
+            code, name = value.split(" — ", 1)
+            product = products.filter(code__iexact=code, name__iexact=name).first()
+        if not product:
+            raise ValidationError("Selecione um produto ativo pelo código ou nome.")
+        return product
+
+    def clean(self):
+        data = super().clean()
+        kind, reason = data.get("movement_type"), data.get("reason")
+        if kind == StockMovement.Type.IN and reason not in {StockMovement.Reason.PURCHASE, StockMovement.Reason.RETURN, StockMovement.Reason.ADJUSTMENT}:
+            self.add_error("reason", "Selecione um motivo de entrada válido.")
+        if kind == StockMovement.Type.OUT and reason not in {StockMovement.Reason.OWN_MAINTENANCE, StockMovement.Reason.CUSTOMER_SERVICE, StockMovement.Reason.SALE, StockMovement.Reason.LOSS, StockMovement.Reason.ADJUSTMENT}:
+            self.add_error("reason", "Selecione um motivo de saída válido.")
+        if kind == StockMovement.Type.OUT and reason == StockMovement.Reason.OWN_MAINTENANCE and not data.get("vehicle"):
+            self.add_error("vehicle", "Informe o veículo relacionado à manutenção.")
+        return data

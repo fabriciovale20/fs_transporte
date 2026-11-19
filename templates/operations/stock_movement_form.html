@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Movimentar estoque{% endblock %}
+{% block page_title %}Movimentar estoque{% endblock %}
+{% block page_subtitle %}Registre entradas e saídas; o saldo é atualizado junto com o histórico.{% endblock %}
+{% block content %}
+<div class="panel">
+    <form method="post">
+        {% csrf_token %}{{ form.non_field_errors }}
+        <div class="form-grid">
+            {% for field in form %}
+            <div class="field {% if field.name == 'notes' %}field-full{% endif %}">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}
+                {% if field.name == 'product' %}
+                <datalist id="stock-product-options">
+                    {% for product in form.active_products %}
+                    <option value="{{ product.code }}">{{ product.name }}</option>
+                    <option value="{{ product.name }}">{{ product.code }}</option>
+                    {% endfor %}
+                </datalist>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        <p id="total" class="stats-note">Valor total: R$ 0,00</p>
+        <div class="actions">
+            <button type="submit">Registrar movimentação</button>
+            <a class="secondary" href="{% url 'stock_dashboard' %}">Voltar</a>
+        </div>
+    </form>
+</div>
+<script>
+const qty = document.getElementById('id_quantity');
+const price = document.getElementById('id_unit_value');
+const total = document.getElementById('total');
+function calc() { total.textContent = 'Valor total: R$ ' + ((Number(qty.value) || 0) * (Number(price.value) || 0)).toFixed(2).replace('.', ','); }
+qty.addEventListener('input', calc);
+price.addEventListener('input', calc);
+calc();
+</script>
+{% endblock %}

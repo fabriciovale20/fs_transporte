@@ -41,4 +41,30 @@
         </table>
     </div>
 </div>
+<div class="panel" style="margin-top: 18px;">
+    <div class="topbar">
+        <div class="title">
+            <h2 class="section-title">Cursos e capacitações</h2>
+            <p class="section-subtitle">Histórico e validade dos treinamentos do motorista.</p>
+        </div>
+        <div class="actions"><a href="{% url 'driver_update' driver.pk %}">Adicionar ou editar cursos</a></div>
+    </div>
+    {% if driver.trainings.all %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Curso</th><th>Instituição</th><th>Emissão</th><th>Validade</th><th>Situação</th></tr></thead>
+            <tbody>
+                {% for training in driver.trainings.all %}
+                <tr>
+                    <td>{{ training.name }}</td><td>{{ training.institution }}</td>
+                    <td>{{ training.issue_date|date:"d/m/Y" }}</td>
+                    <td>{{ training.expiration_date|date:"d/m/Y"|default:"Sem vencimento" }}</td>
+                    <td>{% if not training.expiration_date %}Sem vencimento{% elif training.expiration_date < today %}Vencido{% else %}Válido{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}<p class="section-subtitle">Nenhum curso cadastrado.</p>{% endif %}
+</div>
 {% endblock %}

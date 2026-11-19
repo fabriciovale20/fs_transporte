@@ -124,6 +124,22 @@ class Driver(TimeStampedModel):
         return value
 
 
+class DriverTraining(TimeStampedModel):
+    driver = models.ForeignKey(Driver, on_delete=models.CASCADE, related_name="trainings", verbose_name="motorista")
+    name = models.CharField("curso ou capacitação", max_length=200)
+    institution = models.CharField("instituição", max_length=200)
+    issue_date = models.DateField("data de emissão")
+    expiration_date = models.DateField("validade", null=True, blank=True)
+
+    class Meta:
+        verbose_name = "curso ou capacitação"
+        verbose_name_plural = "cursos e capacitações"
+        ordering = ["expiration_date", "-issue_date", "name"]
+
+    def __str__(self):
+        return f"{self.name} - {self.driver.full_name}"
+
+
 class Vehicle(TimeStampedModel):
     class Type(models.TextChoices):
         TRUCK = "truck", "Caminhão"
@@ -178,6 +194,84 @@ class Vehicle(TimeStampedModel):
 
     def __str__(self):
         return f"{self.plate} - {self.model}"
+
+
+class StockCategory(models.Model):
+    name = models.CharField("nome", max_length=100, unique=True)
+    description = models.TextField("descrição", blank=True)
+
+    class Meta:
+        verbose_name = "categoria de estoque"
+        verbose_name_plural = "categorias de estoque"
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
+class StockProduct(TimeStampedModel):
+    class Status(models.TextChoices):
+        ACTIVE = "active", "Ativo"
+        INACTIVE = "inactive", "Inativo"
+
+    code = models.CharField("código", max_length=50, unique=True)
+    name = models.CharField("nome", max_length=200)
+    category = models.ForeignKey(StockCategory, on_delete=models.PROTECT, null=True, blank=True, related_name="products", verbose_name="categoria")
+    description = models.TextField("descrição", blank=True)
+    unit = models.CharField("unidade de medida", max_length=10, default="UN")
+    quantity = models.DecimalField("quantidade atual", max_digits=12, decimal_places=3, default=0, validators=[MinValueValidator(0)])
+    minimum_quantity = models.DecimalField("estoque mínimo", max_digits=12, decimal_places=3, default=0, validators=[MinValueValidator(0)])
+    unit_cost = models.DecimalField("custo unitário", max_digits=12, decimal_places=2, default=0, validators=[MinValueValidator(0)])
+    sale_price = models.DecimalField("valor de venda", max_digits=12, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)])
+    supplier_name = models.CharField("fornecedor", max_length=200, blank=True)
+    location = models.CharField("localização", max_length=100, blank=True)
+    status = models.CharField("status", max_length=10, choices=Status.choices, default=Status.ACTIVE)
+
+    class Meta:
+        verbose_name = "produto de estoque"
+        verbose_name_plural = "produtos de estoque"
+        ordering = ["name"]
+        indexes = [models.Index(fields=["status", "category"])]
+
+    def __str__(self):
+        return f"{self.code} - {self.name}"
+
+
+class StockMovement(models.Model):
+    class Type(models.TextChoices):
+        IN = "entrada", "Entrada"
+        OUT = "saida", "Saída"
+
+    class Reason(models.TextChoices):
+        PURCHASE = "compra", "Compra"
+        RETURN = "devolucao", "Devolução"
+        OWN_MAINTENANCE = "manutencao_propria", "Manutenção de veículo próprio"
+        CUSTOMER_SERVICE = "servico_cliente", "Serviço para cliente"
+        SALE = "venda", "Venda"
+        LOSS = "perda_avaria", "Perda ou avaria"
+        ADJUSTMENT = "ajuste", "Ajuste de estoque"
+
+    product = models.ForeignKey(StockProduct, on_delete=models.PROTECT, related_name="movements", verbose_name="produto")
+    movement_type = models.CharField("tipo", max_length=10, choices=Type.choices)
+    quantity = models.DecimalField("quantidade", max_digits=12, decimal_places=3, validators=[MinValueValidator(0.001)])
+    unit_value = models.DecimalField("valor unitário", max_digits=12, decimal_places=2, validators=[MinValueValidator(0)])
+    total_value = models.DecimalField("valor total", max_digits=14, decimal_places=2, default=0)
+    reason = models.CharField("motivo", max_length=30, choices=Reason.choices)
+    destination = models.CharField("destino", max_length=200, blank=True)
+    vehicle = models.ForeignKey(Vehicle, on_delete=models.PROTECT, null=True, blank=True, related_name="stock_movements", verbose_name="veículo")
+    responsible = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="stock_movements", verbose_name="responsável")
+    movement_date = models.DateField("data da movimentação", default=date.today)
+    notes = models.TextField("observações", blank=True)
+    created_at = models.DateTimeField("criado em", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "movimentação de estoque"
+        verbose_name_plural = "movimentações de estoque"
+        ordering = ["-movement_date", "-id"]
+        indexes = [models.Index(fields=["movement_date", "movement_type"])]
+
+    def __str__(self):
+        return f"{self.get_movement_type_display()} {self.product} ({self.quantity})"
 
 
 class MonthlyBilling(TimeStampedModel):

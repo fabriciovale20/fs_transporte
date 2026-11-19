@@ -480,6 +480,7 @@
                 <a class="{% if request.path == '/motoristas/cadastrar/' %}active{% endif %}" href="{% url 'driver_create' %}">Cadastrar Motorista</a>
                 <a class="{% if '/veiculos/' in request.path and '/cadastrar/' not in request.path %}active{% endif %}" href="{% url 'vehicle_list' %}">Veículos</a>
                 <a class="{% if request.path == '/veiculos/cadastrar/' %}active{% endif %}" href="{% url 'vehicle_create' %}">Cadastrar Veículo</a>
+                <a class="{% if '/estoque/' in request.path %}active{% endif %}" href="{% url 'stock_dashboard' %}">Estoque</a>
                 {% endif %}
                 {% if request.user.role == 'administrator' %}
                 <a href="/admin/">Administração do Sistema</a>

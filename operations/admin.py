@@ -4,14 +4,23 @@ from django.utils.html import format_html
 from .forms import DriverAdminForm
 from .models import (
     Driver,
+    DriverTraining,
     Expense,
     Fueling,
     MonthlyBilling,
     Payroll,
     ServiceOrder,
     SiloRental,
+    StockCategory,
+    StockProduct,
+    StockMovement,
     Vehicle,
 )
+
+
+class DriverTrainingInline(admin.TabularInline):
+    model = DriverTraining
+    extra = 0
 
 
 @admin.register(Driver)
@@ -29,6 +38,7 @@ class DriverAdmin(admin.ModelAdmin):
         ("Emergência", {"fields": ("emergency_contact_name", "emergency_phone_number", "kinship_degree")}),
         ("Observações", {"fields": ("notes",)}),
     )
+    inlines = [DriverTrainingInline]
 
     @admin.display(description="CPF")
     def formatted_cpf_display(self, obj):
@@ -51,6 +61,28 @@ class VehicleAdmin(admin.ModelAdmin):
     search_fields = ("plate", "renavam", "brand", "model")
     list_filter = ("vehicle_type", "status", "fuel_type")
     autocomplete_fields = ("assigned_driver",)
+
+
+@admin.register(StockCategory)
+class StockCategoryAdmin(admin.ModelAdmin):
+    search_fields = ("name",)
+
+
+@admin.register(StockProduct)
+class StockProductAdmin(admin.ModelAdmin):
+    list_display = ("code", "name", "category", "quantity", "minimum_quantity", "unit_cost", "status")
+    search_fields = ("code", "name", "supplier_name")
+    list_filter = ("category", "status")
+    readonly_fields = ("quantity",)
+
+
+@admin.register(StockMovement)
+class StockMovementAdmin(admin.ModelAdmin):
+    list_display = ("movement_date", "product", "movement_type", "quantity", "total_value", "responsible")
+    search_fields = ("product__code", "product__name", "destination")
+    list_filter = ("movement_type", "reason", "movement_date")
+    readonly_fields = ("total_value", "created_at")
+    date_hierarchy = "movement_date"
 
 
 @admin.register(MonthlyBilling)

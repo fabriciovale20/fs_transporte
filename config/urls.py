@@ -17,6 +17,8 @@ from operations.views import (
     vehicle_detail,
     vehicle_list,
     vehicle_update,
+    stock_dashboard, stock_product_list, stock_product_create, stock_product_update,
+    stock_product_detail, stock_movement_create, stock_movement_list,
 )
 
 configure_admin_site()
@@ -33,6 +35,13 @@ urlpatterns = [
     path('veiculos/<int:pk>/', vehicle_detail, name='vehicle_detail'),
     path('veiculos/<int:pk>/editar/', vehicle_update, name='vehicle_update'),
     path('veiculos/<int:pk>/excluir/', vehicle_delete, name='vehicle_delete'),
+    path('estoque/', stock_dashboard, name='stock_dashboard'),
+    path('estoque/produtos/', stock_product_list, name='stock_product_list'),
+    path('estoque/produtos/cadastrar/', stock_product_create, name='stock_product_create'),
+    path('estoque/produtos/<int:pk>/', stock_product_detail, name='stock_product_detail'),
+    path('estoque/produtos/<int:pk>/editar/', stock_product_update, name='stock_product_update'),
+    path('estoque/movimentacoes/', stock_movement_list, name='stock_movement_list'),
+    path('estoque/movimentacoes/registrar/', stock_movement_create, name='stock_movement_create'),
     path('admin/', admin.site.urls),
     path('login/', auth_views.LoginView.as_view(template_name='registration/login.html'), name='login'),
     path('accounts/login/', auth_views.LoginView.as_view(template_name='registration/login.html')),

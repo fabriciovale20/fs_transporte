@@ -20,6 +20,7 @@
     .span-5 { grid-column: span 5; }
     .span-4 { grid-column: span 4; }
     .span-3 { grid-column: span 3; }
+    .training-entry { border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
     @media (max-width: 980px) {
         .driver-grid {
             grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -80,6 +81,18 @@
             });
             input.value = formatPhone(input.value);
         });
+
+        const container = document.querySelector("[data-training-forms]");
+        const addButton = document.querySelector("[data-add-training]");
+        if (container && addButton) {
+            addButton.addEventListener("click", function () {
+                const total = document.getElementById("id_trainings-TOTAL_FORMS");
+                const index = Number(total.value);
+                const template = document.getElementById("training-empty-form").innerHTML.replaceAll("__prefix__", index);
+                container.insertAdjacentHTML("beforeend", template);
+                total.value = index + 1;
+            });
+        }
     });
 </script>
 {% endblock %}
@@ -240,6 +253,42 @@
                     {{ form.notes.errors }}
                 </div>
             </div>
+        </section>
+
+        <section>
+            <div style="margin-bottom: 12px;">
+                <h3 class="section-title" style="font-size: 1.05rem;">Cursos e capacitações</h3>
+                <p class="section-subtitle">Registre treinamentos e acompanhe os prazos de reciclagem.</p>
+            </div>
+            {{ training_formset.management_form }}
+            {{ training_formset.non_form_errors }}
+            <div data-training-forms>
+                {% for training_form in training_formset %}
+                <div class="training-entry">
+                    {{ training_form.id }}
+                    <div class="driver-grid">
+                        <div class="field span-3"><label>{{ training_form.name.label }}</label>{{ training_form.name }}{{ training_form.name.errors }}</div>
+                        <div class="field span-3"><label>{{ training_form.institution.label }}</label>{{ training_form.institution }}{{ training_form.institution.errors }}</div>
+                        <div class="field span-3"><label>{{ training_form.issue_date.label }}</label>{{ training_form.issue_date }}{{ training_form.issue_date.errors }}</div>
+                        <div class="field span-3"><label>{{ training_form.expiration_date.label }}</label>{{ training_form.expiration_date }}{{ training_form.expiration_date.errors }}</div>
+                        {% if training_formset.can_delete %}<div class="field span-12"><label>{{ training_form.DELETE }} Remover este registro</label></div>{% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <template id="training-empty-form">
+                <div class="training-entry">
+                    {{ training_formset.empty_form.id }}
+                    <div class="driver-grid">
+                        <div class="field span-3"><label>{{ training_formset.empty_form.name.label }}</label>{{ training_formset.empty_form.name }}</div>
+                        <div class="field span-3"><label>{{ training_formset.empty_form.institution.label }}</label>{{ training_formset.empty_form.institution }}</div>
+                        <div class="field span-3"><label>{{ training_formset.empty_form.issue_date.label }}</label>{{ training_formset.empty_form.issue_date }}</div>
+                        <div class="field span-3"><label>{{ training_formset.empty_form.expiration_date.label }}</label>{{ training_formset.empty_form.expiration_date }}</div>
+                        <div class="field span-12"><label>{{ training_formset.empty_form.DELETE }} Remover este registro</label></div>
+                    </div>
+                </div>
+            </template>
+            <button type="button" class="button secondary" data-add-training>+ Adicionar curso</button>
         </section>
     </div>
 

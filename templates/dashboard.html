@@ -106,6 +106,10 @@
 
 {% if request.user.role == 'administrator' or request.user.role == 'supervisor' %}
 <div class="links-grid">
+    <a class="card link-card" href="{% url 'stock_dashboard' %}">
+        <h3>Controle de estoque</h3>
+        <p>Acompanhe saldo, alertas de reposição e movimentações de peças e materiais.</p>
+    </a>
     <a class="card link-card" href="{% url 'driver_list' %}">
         <h3>Motoristas</h3>
         <p>Visualize, pesquise e edite os motoristas já cadastrados na plataforma.</p>

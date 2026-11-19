@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Estoque | FS Transporte{% endblock %}
+{% block page_title %}Controle de estoque{% endblock %}
+{% block page_subtitle %}Saldo, alertas e movimentações recentes do almoxarifado.{% endblock %}
+{% block content %}
+<div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:20px">
+<div class="panel"><strong>Produtos cadastrados</strong><h2>{{ product_count }}</h2></div><div class="panel"><strong>Itens disponíveis</strong><h2>{{ items_total|floatformat:3 }}</h2></div><div class="panel"><strong>Valor de aquisição</strong><h2>R$ {{ stock_value|floatformat:2 }}</h2></div><div class="panel"><strong>Estoque baixo</strong><h2>{{ low_stock.count }}</h2></div><div class="panel"><strong>Sem estoque</strong><h2>{{ out_of_stock.count }}</h2></div>
+</div>
+<div class="panel"><div class="topbar"><h2 class="section-title">Acesso rápido</h2><div class="actions"><a href="{% url 'stock_product_list' %}">Produtos</a><a href="{% url 'stock_movement_create' %}">Registrar movimentação</a><a href="{% url 'stock_movement_list' %}">Histórico</a></div></div>
+<h3>Alertas de reposição</h3>{% if low_stock %}<div class="table-wrap"><table class="responsive-table"><thead><tr><th>Código</th><th>Produto</th><th>Saldo</th><th>Mínimo</th></tr></thead><tbody>{% for product in low_stock %}<tr><td>{{ product.code }}</td><td><a href="{% url 'stock_product_detail' product.pk %}">{{ product.name }}</a></td><td>{{ product.quantity }} {{ product.unit }}</td><td>{{ product.minimum_quantity }} {{ product.unit }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty-state">Nenhum produto abaixo do mínimo.</p>{% endif %}
+<h3>Últimas movimentações</h3>{% include "operations/stock_movement_table.html" with movements=latest_movements %}</div>
+{% endblock %}

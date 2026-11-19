@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Movimentações | Estoque{% endblock %}
+{% block page_title %}Histórico de movimentações{% endblock %}
+{% block page_subtitle %}Consulte entradas e saídas por período, produto, categoria e responsável.{% endblock %}
+{% block content %}
+<div class="panel">
+    <div class="topbar"><h2 class="section-title">Movimentações</h2><a href="{% url 'stock_movement_create' %}">Registrar movimentação</a></div>
+    <form method="get">
+        <div class="form-grid">
+            <div class="field"><label>De</label><input type="date" name="inicio" value="{{ filters.start }}"></div>
+            <div class="field"><label>Até</label><input type="date" name="fim" value="{{ filters.end }}"></div>
+            <div class="field"><label>Produto</label><select name="produto"><option value="">Todos</option>{% for p in products %}<option value="{{ p.pk }}">{{ p.code }} - {{ p.name }}</option>{% endfor %}</select></div>
+            <div class="field"><label>Categoria</label><select name="categoria"><option value="">Todas</option>{% for c in categories %}<option value="{{ c.pk }}">{{ c.name }}</option>{% endfor %}</select></div>
+            <div class="field"><label>Tipo</label><select name="tipo"><option value="">Todos</option>{% for v,l in types %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+            <div class="field"><label>Responsável</label><select name="responsavel"><option value="">Todos</option>{% for u in users %}<option value="{{ u.pk }}">{{ u }}</option>{% endfor %}</select></div>
+            <div class="field"><label>Motivo</label><select name="motivo"><option value="">Todos</option>{% for v,l in reasons %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+            <div class="field"><button type="submit">Filtrar</button></div>
+        </div>
+    </form>
+    {% include "operations/stock_movement_table.html" with movements=movements %}
+    <div class="actions" style="margin-top:18px"><a class="secondary" href="{% url 'stock_dashboard' %}">Voltar</a></div>
+</div>
+{% endblock %}
