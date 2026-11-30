@@ -1,5 +1,7 @@
 from pathlib import Path
 from decouple import Csv, config
+import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -16,9 +18,21 @@ def env_bool(name, default=False):
     return default
 
 
-SECRET_KEY = config("SECRET_KEY", default="troque-esta-chave-em-producao")
-DEBUG = env_bool("DEBUG", default=True)
+DEBUG = env_bool("DEBUG", default=not env_bool("RENDER", default=False))
+SECRET_KEY = config("SECRET_KEY", default="")
+if DEBUG and not SECRET_KEY:
+    SECRET_KEY = "local-only-insecure-key"
+if not DEBUG and not SECRET_KEY:
+    raise ImproperlyConfigured("Configure SECRET_KEY nas variáveis de ambiente para produção.")
+
 ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="127.0.0.1,localhost", cast=Csv())
+RENDER_EXTERNAL_HOSTNAME = config("RENDER_EXTERNAL_HOSTNAME", default="")
+if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
+CSRF_TRUSTED_ORIGINS = config("CSRF_TRUSTED_ORIGINS", default="", cast=Csv())
+if RENDER_EXTERNAL_HOSTNAME:
+    CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_EXTERNAL_HOSTNAME}")
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -33,6 +47,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -61,21 +76,15 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
-USE_MYSQL = env_bool("USE_MYSQL", default=False)
+DATABASE_URL = config("DATABASE_URL", default="")
 
-if USE_MYSQL:
+if DATABASE_URL:
     DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.mysql",
-            "NAME": config("MYSQL_DATABASE"),
-            "USER": config("MYSQL_USER"),
-            "PASSWORD": config("MYSQL_PASSWORD"),
-            "HOST": config("MYSQL_HOST", default="127.0.0.1"),
-            "PORT": config("MYSQL_PORT", default="3306"),
-            "OPTIONS": {
-                "charset": "utf8mb4",
-            },
-        }
+        "default": dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=600,
+            ssl_require=not DEBUG,
+        )
     }
 else:
     DATABASES = {
@@ -108,11 +117,22 @@ TIME_ZONE = 'America/Fortaleza'
 USE_I18N = True
 USE_TZ = True
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {
+        "BACKEND": (
+            "whitenoise.storage.CompressedManifestStaticFilesStorage"
+            if not DEBUG
+            else "django.contrib.staticfiles.storage.StaticFilesStorage"
+        )
+    },
+}
 
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'dashboard'
@@ -125,7 +145,8 @@ X_FRAME_OPTIONS = 'DENY'
 SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 
-ENABLE_HTTPS_REDIRECT = env_bool("ENABLE_HTTPS_REDIRECT", default=False)
+ENABLE_HTTPS_REDIRECT = env_bool("ENABLE_HTTPS_REDIRECT", default=not DEBUG)
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 if ENABLE_HTTPS_REDIRECT:
     SESSION_COOKIE_SECURE = True

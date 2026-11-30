@@ -33,9 +33,24 @@ Base inicial de uma plataforma de gestão para transportadora, construída com D
 
 O projeto está preparado para rodar localmente com SQLite por padrão.
 
-Quando quiser usar MySQL, ajuste o `.env`:
+O projeto usa SQLite localmente e PostgreSQL quando recebe a variável `DATABASE_URL`.
 
-- `USE_MYSQL=True`
-- credenciais `MYSQL_*`
+## Publicação no Render
 
-Para o MySQL funcionar, instale o driver `mysqlclient`.
+O arquivo `render.yaml` configura um serviço web Django, um banco PostgreSQL e um disco persistente para os documentos e fotos enviados pela plataforma. Ao criar um **Blueprint** no Render a partir deste repositório, o Render provisiona esses recursos e gera a variável `SECRET_KEY`.
+
+O build executa `collectstatic`, aplica as migrações com `python manage.py migrate` e configura os grupos iniciais. O banco Render começa vazio; para criar o primeiro administrador, abra o Shell do serviço depois da publicação e execute:
+
+```bash
+python manage.py createsuperuser
+```
+
+O blueprint usa planos pagos para manter o banco e os arquivos persistentes. Confira os planos e valores exibidos no Render antes de aplicar o Blueprint. O plano gratuito de PostgreSQL tem prazo limitado e o serviço web gratuito não oferece disco persistente, por isso não é usado nesta configuração de produção.
+
+### Dados locais e publicação do repositório
+
+O banco `db.sqlite3` é apenas local e não é copiado para o PostgreSQL. Faça uma transferência de dados separada se precisar preservar os cadastros locais.
+
+O banco SQLite foi versionado em commits anteriores. O `.gitignore` atualizado impede que ele volte a ser incluído, e sua remoção da versão atual do repositório deve preservar a cópia local. Porém, o arquivo continuará acessível nos commits antigos até que o histórico Git seja limpo. Não publique o histórico atual em um repositório público antes dessa limpeza. Se ele já foi publicado, trate os dados desse banco como expostos.
+
+Nunca coloque o `.env` ou credenciais reais no Git. Em desenvolvimento local, copie `.env.example` para `.env`; em produção, mantenha os segredos nas variáveis de ambiente do Render.

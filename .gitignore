@@ -1,1 +1,22 @@
-.venv
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Environment and local secrets
+.env
+.env.*
+!.env.example
+
+# Local databases and uploaded files
+*.sqlite3
+*.sqlite3-journal
+db.sqlite3
+/media/*
+!/media/.gitkeep
+
+# Django collected assets and logs
+/staticfiles/
+*.log

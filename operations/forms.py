@@ -252,7 +252,7 @@ class StockMovementForm(forms.ModelForm):
         self.fields["movement_date"].input_formats = ["%Y-%m-%d", "%d/%m/%Y"]
         self.active_products = StockProduct.objects.filter(status=StockProduct.Status.ACTIVE).order_by("name")
         self.fields["vehicle"].required = False
-        self.fields["destination"].required = True
+        self.fields["destination"].required = False
         self.fields["notes"].required = False
         self.fields["vehicle"].queryset = Vehicle.objects.filter(status=Vehicle.Status.ACTIVE)
 
