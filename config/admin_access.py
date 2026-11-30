@@ -13,7 +13,10 @@ def configure_admin_site():
         return (
             request.user.is_active
             and request.user.is_staff
-            and getattr(request.user, "role", None) == User.Role.ADMINISTRATOR
+            and (
+                request.user.is_superuser
+                or getattr(request.user, "role", None) == User.Role.ADMINISTRATOR
+            )
         )
 
     def login(self, request, extra_context=None):

@@ -41,6 +41,8 @@ O arquivo `render.yaml` configura um serviço web Django, um banco PostgreSQL e 
 
 O pacote Django principal do projeto se chama `config` (o arquivo WSGI está em `config/wsgi.py`). Em um serviço Render já criado manualmente, configure o **Build Command** como `bash build.sh` e o **Start Command** como `python -m gunicorn config.wsgi:application --bind 0.0.0.0:$PORT`. O pacote `fs_transporte` mantém compatibilidade com serviços que ainda iniciam pelo caminho antigo `fs_transporte.wsgi`. O `Procfile` também declara o comando recomendado para plataformas que o utilizam.
 
+Em um serviço Render criado manualmente, adicione também `SECRET_KEY` em **Environment** com um valor aleatório e privado, e defina `DEBUG` como `False`. O `render.yaml` gera `SECRET_KEY` automaticamente quando o serviço é criado ou sincronizado por um Blueprint; essa geração não acontece em serviços configurados manualmente.
+
 O build executa `collectstatic`, aplica as migrações com `python manage.py migrate` e configura os grupos iniciais. O banco Render começa vazio; para criar o primeiro administrador, abra o Shell do serviço depois da publicação e execute:
 
 ```bash
