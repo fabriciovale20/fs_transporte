@@ -39,6 +39,8 @@ O projeto usa SQLite localmente e PostgreSQL quando recebe a variável `DATABASE
 
 O arquivo `render.yaml` configura um serviço web Django, um banco PostgreSQL e um disco persistente para os documentos e fotos enviados pela plataforma. Ao criar um **Blueprint** no Render a partir deste repositório, o Render provisiona esses recursos e gera a variável `SECRET_KEY`.
 
+O pacote Django do projeto se chama `config` (o arquivo WSGI está em `config/wsgi.py`). Em um serviço Render já criado manualmente, configure o **Build Command** como `bash build.sh` e o **Start Command** como `python -m gunicorn config.wsgi:application --bind 0.0.0.0:$PORT`. Um comando antigo apontando para `fs_transporte.wsgi` causa `ModuleNotFoundError`, pois esse pacote não existe. O `Procfile` também declara o comando de inicialização correto para plataformas que o utilizam.
+
 O build executa `collectstatic`, aplica as migrações com `python manage.py migrate` e configura os grupos iniciais. O banco Render começa vazio; para criar o primeiro administrador, abra o Shell do serviço depois da publicação e execute:
 
 ```bash
